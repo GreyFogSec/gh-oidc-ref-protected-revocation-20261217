@@ -1,0 +1,21 @@
+name: OIDC ref protection freshness probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Registry stub; the controlled probe exists only on deploy
+        required: true
+        type: choice
+        options:
+          - control
+          - decisive
+
+permissions:
+  contents: read
+
+jobs:
+  inert:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Default-branch registry stub only"
