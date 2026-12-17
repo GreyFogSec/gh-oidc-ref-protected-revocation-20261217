@@ -1,0 +1,41 @@
+name: OIDC ref protection freshness probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Run immediately as a control or wait behind the environment timer
+        required: true
+        type: choice
+        options:
+          - control
+          - decisive
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  control:
+    if: inputs.mode == 'control'
+    runs-on: ubuntu-latest
+    environment: oidc-delay
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify token and test the owned AWS relying party
+        env:
+          EVENT_REF_PROTECTED: ${{ github.ref_protected }}
+          PROBE_MODE: control
+        run: bash ./probe.sh
+
+  decisive:
+    if: inputs.mode == 'decisive'
+    runs-on: ubuntu-latest
+    environment: oidc-delay
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify token and test the owned AWS relying party
+        env:
+          EVENT_REF_PROTECTED: ${{ github.ref_protected }}
+          PROBE_MODE: decisive
+        run: bash ./probe.sh
